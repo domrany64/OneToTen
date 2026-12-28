@@ -85,6 +85,10 @@ The Worker holds provider credentials as encrypted Cloudflare secrets and keeps 
 
 Each user's reviews are stored under their Firebase Auth UID. Shared links include the UID: `#/review/{uid}/{id}`.
 
+### AI Export
+
+The signed-in user can download a JSON export from the header or helpers page. Both read only `/reviews/<uid>` and use the shared `js/ai-export.js` formatter. The versioned export contains review titles, scores, text, languages, statuses, dates, tags, metadata, and external links; it excludes account identifiers and unrelated database fields. It notes that 0 may mean unrated for some imports or may be a real score. The browser downloads the file locally and does not send it to an AI service.
+
 ---
 
 ## URL Routing (Hash-based)
@@ -109,6 +113,7 @@ Each user's reviews are stored under their Firebase Auth UID. Shared links inclu
 - Site title "OneToTen"
 - Navigation tabs for media categories
 - Add Review button (visible when logged in)
+- Export for AI button (visible when logged in)
 - Login/Logout button
 
 ### Main Content Area (with Sidebar)

@@ -32,6 +32,10 @@
         .card h2 a:hover { text-decoration: underline; }
         .card p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
         .tag { display: inline-block; background: #334155; color: #cbd5e1; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 4px; margin-top: 0.5rem; }
+        .export-button { background: #6366f1; color: white; border: 0; border-radius: 6px; padding: 0.6rem 1rem; margin-top: 0.75rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+        .export-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .export-status { margin-top: 0.5rem; }
+        .export-status a { color: #a5b4fc; }
     </style>
 </head>
 <body>
@@ -39,6 +43,13 @@
         <a class="back-link" href="../">← Back to OneToTen</a>
         <h1>Helper Tools</h1>
         <p class="subtitle">Utility pages for importing, migrating, and managing your reviews.</p>
+
+        <div class="card">
+            <h2>Export for AI</h2>
+            <p>Download your reviews and ratings as JSON to share with an AI assistant. The file may contain personal review text.</p>
+            <button type="button" class="export-button" id="exportAiBtn" disabled>Export for AI</button>
+            <p class="export-status" id="exportStatus" role="status">Checking login...</p>
+        </div>
 
         <div class="card">
             <h2><a href="../import-imdb.html">Import IMDb Ratings</a></h2>
@@ -70,5 +81,52 @@
             <span class="tag">Migration</span>
         </div>
     </div>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js';
+        import { getDatabase, ref, get } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js';
+        import { downloadAiExport } from '../js/ai-export.js';
+
+        const app = initializeApp({
+            apiKey: 'AIzaSyB9xbxS4TTADWrs1oxT5ZbImiK0rtOgHpc',
+            authDomain: 'one-to-ten-92b88.firebaseapp.com',
+            databaseURL: 'https://one-to-ten-92b88-default-rtdb.firebaseio.com',
+            projectId: 'one-to-ten-92b88',
+            appId: '1:529395513518:web:5832a4804f09a0d78b953f'
+        });
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const button = document.getElementById('exportAiBtn');
+        const status = document.getElementById('exportStatus');
+        let exporting = false;
+
+        onAuthStateChanged(auth, (user) => {
+            button.disabled = !user || exporting;
+            if (user) {
+                status.textContent = 'Ready to export your reviews.';
+            } else {
+                status.replaceChildren('Please ', Object.assign(document.createElement('a'), { href: '../', textContent: 'sign in to OneToTen' }), ' first.');
+            }
+        });
+
+        button.addEventListener('click', async () => {
+            const user = auth.currentUser;
+            if (!user) return;
+            exporting = true;
+            button.disabled = true;
+            status.textContent = 'Preparing export...';
+            try {
+                const snapshot = await get(ref(db, `reviews/${user.uid}`));
+                if (auth.currentUser?.uid !== user.uid) throw new Error('Your login changed. Please try again.');
+                const count = downloadAiExport(snapshot.val());
+                status.textContent = `Exported ${count} reviews.`;
+            } catch (error) {
+                status.textContent = `Export failed: ${error.message}`;
+            } finally {
+                exporting = false;
+                button.disabled = !auth.currentUser;
+            }
+        });
+    </script>
 </body>
 </html>

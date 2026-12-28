@@ -23,6 +23,7 @@ A personal media review website where you rate and review everything you play, r
 - **Advanced filtering** — Sidebar with sort, score range, status, year range, searchable tag/creator combobox filters
 - **Context-aware creator filter** — Shows Director/Actor for movies, Developer for games, Author/Narrator for books, Designer for board games
 - **Real-time sync** — Firebase Realtime Database keeps everything in sync
+- **Export for AI** — Download your own ratings and reviews as JSON for an AI assistant
 - **Authentication** — Firebase Auth protects write operations (login required to add/edit/delete)
 - **Automated backups** — Weekly GitHub Actions workflow backs up the database with AES-256-CBC encryption (requires `FIREBASE_SA_KEY` and `BACKUP_PASSWORD` repo secrets)
 - **IMDb import tool** — Bulk import ratings from IMDb CSV export
@@ -79,6 +80,7 @@ The Worker caches successful searches briefly and restricts browser origins. COR
 
 ## Tools
 
+- **Export for AI:** Sign in and select **Export for AI** in the site header or on the helpers page. Upload the downloaded JSON to your chosen AI assistant. It contains your review text and other review details, so check the provider's privacy settings before sharing it. Nothing is uploaded automatically. Some imported items use a score of 0 when unrated; the export flags that 0 may also be a real score.
 - **Helpers page:** [/helpers/](https://domrany64.github.io/OneToTen/helpers/) — Index of all helper tools
 - **Import IMDb:** [/import-imdb.html](https://domrany64.github.io/OneToTen/import-imdb.html) — Bulk import your IMDb ratings via CSV export
 - **Import BGG:** [/import-bgg.html](https://domrany64.github.io/OneToTen/import-bgg.html) — Bulk import your BoardGameGeek collection via CSV

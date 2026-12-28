@@ -2,6 +2,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
 import { getDatabase, ref, push, set, update, remove, onValue, get } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+import { downloadAiExport } from './ai-export.js';
 
 const firebaseConfig = {
     apiKey: "AIzaSyB9xbxS4TTADWrs1oxT5ZbImiK0rtOgHpc",
@@ -32,17 +33,37 @@ onAuthStateChanged(auth, (user) => {
 
 function updateAuthUI() {
     const addBtn = document.getElementById('addReviewBtn');
+    const exportBtn = document.getElementById('exportAiBtn');
     const authBtn = document.getElementById('authBtn');
     if (currentUser) {
         addBtn.style.display = '';
+        exportBtn.style.display = '';
         authBtn.textContent = 'Logout';
         authBtn.onclick = () => signOut(auth);
     } else {
         addBtn.style.display = 'none';
+        exportBtn.style.display = 'none';
         authBtn.textContent = 'Login';
         authBtn.onclick = showLoginModal;
     }
 }
+
+document.getElementById('exportAiBtn').addEventListener('click', async (event) => {
+    const user = currentUser;
+    if (!user) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+        const snapshot = await get(ref(db, `reviews/${user.uid}`));
+        if (currentUser?.uid !== user.uid) throw new Error('Your login changed. Please try again.');
+        const count = downloadAiExport(snapshot.val());
+        showToast(`Exported ${count} reviews`);
+    } catch (error) {
+        showToast(`Export failed: ${error.message}`);
+    } finally {
+        button.disabled = false;
+    }
+});
 
 function showLoginModal() {
     const overlay = document.getElementById('loginOverlay');
